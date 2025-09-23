@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedAI Assistant - Your Health Companion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .medical-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="heartbeat" x="0" y="0" width="50" height="20" patternUnits="userSpaceOnUse"><path d="M0 10 Q5 0 10 10 T20 10 L25 10 L30 5 L35 15 L40 10 L50 10" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="none"/></pattern></defs><rect width="100" height="100" fill="url(%23heartbeat)"/></svg>') repeat;
+            opacity: 0.3;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.1; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .logo h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .form-toggle {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 50px;
+            padding: 5px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d;
+            font-size: 18px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .forgot-password a {
+            color: #4facfe;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-password a:hover {
+            color: #2196f3;
+        }
+
+        .health-features {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .health-features h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .features-list {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .feature-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #34495e;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            font-size: 18px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 20px;
+                padding: 30px 25px;
+            }
+            
+            .features-list {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .feature-item {
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="medical-bg"></div>
+    
+    <div class="container">
+        <div class="logo">
+            <div class="logo-icon">🏥</div>
+            <h1>MedAI Assistant</h1>
+            <p>Your Intelligent Health Companion</p>
+        </div>
+
+        <div class="form-toggle">
+            <div class="toggle-btn active" onclick="showLogin()">Login</div>
+            <div class="toggle-btn" onclick="showRegister()">Register</div>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            Welcome! Your account has been created successfully.
+        </div>
+
+        <!-- Login Form -->
+        <div class="form-container active" id="loginForm">
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">📧 Email Address</label>
+                    <input type="email" id="loginEmail" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">🔒 Password</label>
+                    <div class="password-field">
+                        <input type="password" id="loginPassword" required placeholder="Enter your password">
+                        <span class="password-toggle" onclick="togglePassword('loginPassword')">👁</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">🚀 Sign In to MedAI</button>
+            </form>
+
+            <div class="forgot-password">
+                <a href="#" onclick="showForgotPassword()">Forgot your password?</a>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="form-container" id="registerForm">
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="regName">👤 Full Name</label>
+                    <input type="text" id="regName" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">📧 Email Address</label>
+                    <input type="email" id="regEmail" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="regPhone">📱 Phone Number</label>
+                    <input type="tel" id="regPhone" placeholder="Enter your phone number">
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">🔒 Password</label>
+                    <div class="password-field">
+                        <input type="password" id="regPassword" required placeholder="Create a secure password">
+                        <span class="password-toggle" onclick="togglePassword('regPassword')">👁</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regConfirmPassword">🔐 Confirm Password</label>
+                    <div class="password-field">
+                        <input type="password" id="regConfirmPassword" required placeholder="Confirm your password">
+                        <span class="password-toggle" onclick="togglePassword('regConfirmPassword')">👁</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">🎯 Create My Health Account</button>
+            </form>
+        </div>
+
+        <div class="health-features">
+            <h3>🌟 AI-Powered Health Features</h3>
+            <div class="features-list">
+                <div class="feature-item">
+                    <div class="feature-icon">🤖</div>
+                    <span>AI Diagnosis</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">💊</div>
+                    <span>Med Reminders</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <span>Health Tracking</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">👩‍⚕</div>
+                    <span>Expert Consults</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showLogin() {
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('registerForm').classList.remove('active');
+            
+            // Update toggle buttons
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+            toggleBtns[0].classList.add('active');
+            toggleBtns[1].classList.remove('active');
+            
+            // Hide success message
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('registerForm').classList.add('active');
+            document.getElementById('loginForm').classList.remove('active');
+            
+            // Update toggle buttons
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+            toggleBtns[1].classList.add('active');
+            toggleBtns[0].classList.remove('active');
+            
+            // Hide success message
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const toggle = field.nextElementSibling;
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                toggle.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                toggle.textContent = '👁';
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simulate login process
+            const submitBtn = event.target.querySelector('.submit-btn');
+            submitBtn.textContent = '🔄 Signing In...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                alert(Welcome back! 👋\nLogged in as: ${email}\n\nRedirecting to your health dashboard...);
+                submitBtn.textContent = '🚀 Sign In to MedAI';
+                submitBtn.disabled = false;
+                
+                // Reset form
+                event.target.reset();
+            }, 2000);
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            // Password validation
+            if (password !== confirmPassword) {
+                alert('❌ Passwords do not match! Please try again.');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('❌ Password must be at least 6 characters long.');
+                return;
+            }
+            
+            // Simulate registration process
+            const submitBtn = event.target.querySelector('.submit-btn');
+            submitBtn.textContent = '⏳ Creating Account...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                // Show success message
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('successMessage').innerHTML = 
+                    🎉 Welcome ${name}!<br>Your MedAI account has been created successfully.;
+                
+                // Switch to login form
+                showLogin();
+                
+                // Reset button
+                submitBtn.textContent = '🎯 Create My Health Account';
+                submitBtn.disabled = false;
+                
+                // Reset form
+                event.target.reset();
+            }, 2000);
+        }
+
+        function showForgotPassword() {
+            const email = prompt('🔐 Password Recovery\n\nPlease enter your email address:');
+            if (email) {
+                alert(📧 Recovery email sent!\n\nWe've sent password reset instructions to:\n${email}\n\nPlease check your inbox and spam folder.);
+            }
+        }
+
+        // Add some interactive animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate form inputs on focus
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.style.transform = 'scale(1.02)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

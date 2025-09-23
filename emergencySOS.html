@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Medical AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .emergency-container {
+            text-align: center;
+            position: relative;
+        }
+
+        .emergency-title {
+            color: #ffffff;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .emergency-button {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at 30% 30%, #ff4444, #cc0000, #990000);
+            box-shadow: 
+                0 0 50px rgba(255, 68, 68, 0.8),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.3),
+                inset 0 10px 20px rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .emergency-button:hover {
+            transform: scale(1.05);
+            box-shadow: 
+                0 0 80px rgba(255, 68, 68, 1),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.3),
+                inset 0 10px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .emergency-button:active {
+            transform: scale(0.95);
+            box-shadow: 
+                0 0 30px rgba(255, 68, 68, 0.6),
+                inset 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .button-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .emergency-icon {
+            font-size: 4rem;
+            margin-bottom: 10px;
+        }
+
+        .emergency-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            border: 3px solid rgba(255, 68, 68, 0.6);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                width: 300px;
+                height: 300px;
+                opacity: 1;
+            }
+            100% {
+                width: 400px;
+                height: 400px;
+                opacity: 0;
+            }
+        }
+
+        .status-display {
+            margin-top: 40px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-message {
+            color: #ffffff;
+            font-size: 1.2rem;
+            padding: 15px 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border-left: 4px solid #ff4444;
+            display: none;
+        }
+
+        .status-message.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .emergency-info {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #cccccc;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .loading-dots {
+            display: inline-block;
+        }
+
+        .loading-dots::after {
+            content: '';
+            animation: dots 2s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body>
+    <div class="emergency-container">
+        <h1 class="emergency-title">MEDICAL EMERGENCY</h1>
+        
+        <div style="position: relative;">
+            <div class="pulse-ring"></div>
+            <button class="emergency-button" onclick="activateEmergencyAI()">
+                <div class="button-content">
+                    <div class="emergency-icon">🚨</div>
+                    <div class="emergency-text">
+                        EMERGENCY<br>
+                        AI ASSIST
+                    </div>
+                </div>
+            </button>
+        </div>
+
+        <div class="status-display">
+            <div id="statusMessage" class="status-message">
+                <!-- Status messages will appear here -->
+            </div>
+        </div>
+
+        <div class="emergency-info">
+            <p>Click the button to activate AI medical assistance</p>
+            <p>For life-threatening emergencies, call your local emergency number immediately</p>
+        </div>
+    </div>
+
+    <script>
+        let isActivated = false;
+        
+        function activateEmergencyAI() {
+            if (isActivated) return;
+            
+            isActivated = true;
+            const statusMessage = document.getElementById('statusMessage');
+            const button = document.querySelector('.emergency-button');
+            
+            // Visual feedback
+            button.style.animation = 'pulse 0.5s ease-in-out';
+            
+            // Show activation message
+            showStatus('🤖 AI Medical Assistant Activated<span class="loading-dots"></span>');
+            
+            // Simulate AI initialization
+            setTimeout(() => {
+                showStatus('📋 Ready to assist with medical guidance');
+                
+                setTimeout(() => {
+                    showStatus('💬 Please describe your medical emergency or symptoms');
+                    
+                    // Enable interaction after initialization
+                    setTimeout(() => {
+                        isActivated = false;
+                        button.style.animation = '';
+                    }, 2000);
+                }, 2000);
+            }, 3000);
+        }
+        
+        function showStatus(message) {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.innerHTML = message;
+            statusMessage.classList.add('show');
+            
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 4000);
+        }
+        
+        // Add keyboard accessibility
+        document.addEventListener('keydown', function(event) {
+            if (event.code === 'Space' || event.code === 'Enter') {
+                event.preventDefault();
+                activateEmergencyAI();
+            }
+        });
+        
+        // Add touch feedback for mobile
+        document.querySelector('.emergency-button').addEventListener('touchstart', function() {
+            this.style.transform = 'scale(0.95)';
+        });
+        
+        document.querySelector('.emergency-button').addEventListener('touchend', function() {
+            this.style.transform = 'scale(1)';
+        });
+    </script>
+</body>
+</html>

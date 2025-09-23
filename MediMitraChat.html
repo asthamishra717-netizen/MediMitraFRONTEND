@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediMitra - AI Health Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1f7194 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-container {
+            width: 90%;
+            max-width: 800px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #6ab4e9, #415db0);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .medical-icon {
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #4CAF50;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.ai {
+            text-align: left;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.ai .message-bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-info {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .message.user .message-info {
+            text-align: right;
+        }
+
+        .message.ai .message-info {
+            text-align: left;
+        }
+
+        .typing-indicator {
+            display: none;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .typing-indicator .message-bubble {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 15px 18px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .chat-input {
+            background: white;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-container {
+            flex: 1;
+            position: relative;
+        }
+
+        #messageInput {
+            width: 100%;
+            padding: 12px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #messageInput:focus {
+            border-color: #2d4360;
+        }
+
+        #sendButton {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #sendButton:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(132, 195, 243, 0.3);
+        }
+
+        #sendButton:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .quick-actions {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-action {
+            background: white;
+            border: 1px solid #27acdc;
+            color: #419fda;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-action:hover {
+            background: #5bb8fb;
+            color: white;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #55a9e0;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .chat-container {
+                width: 95%;
+                height: 95vh;
+            }
+
+            .message-bubble {
+                max-width: 85%;
+            }
+
+            .chat-header h1 {
+                font-size: 20px;
+            }
+
+            .quick-actions {
+                padding: 15px;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #71a4fd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>
+                <div class="medical-icon">🏥</div>
+                MediMitra
+            </h1>
+            <p>Your AI Health Assistant</p>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>Online & Ready to Help</span>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <div class="quick-action" onclick="sendQuickMessage('I have a headache')">Headache</div>
+            <div class="quick-action" onclick="sendQuickMessage('I have fever')">Fever</div>
+            <div class="quick-action" onclick="sendQuickMessage('Need appointment')">Appointment</div>
+            <div class="quick-action" onclick="sendQuickMessage('Describe symptoms')">Symptoms</div>
+            <div class="quick-action" onclick="sendQuickMessage('Medicine information')">Medicines</div>
+            <div class="quick-action" onclick="sendQuickMessage('Emergency help')">Emergency</div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be added here dynamically -->
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="message-bubble">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <div class="input-container">
+                <input type="text" id="messageInput" placeholder="Type your health concern here..." maxlength="500">
+            </div>
+            <button id="sendButton">➤</button>
+        </div>
+    </div>
+
+    <script>
+        class MediMitraChat {
+            constructor() {
+                this.messagesContainer = document.getElementById('chatMessages');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.typingIndicator = document.getElementById('typingIndicator');
+                this.messageId = 1;
+                
+                this.init();
+            }
+
+            init() {
+                // Add welcome message
+                this.addMessage({
+                    id: this.messageId++,
+                    text: 'Welcome to MediMitra! I\'m your AI health assistant. How can I help you today?',
+                    sender: 'ai',
+                    timestamp: new Date().toLocaleTimeString()
+                });
+
+                // Event listeners
+                this.sendButton.addEventListener('click', () => this.sendMessage());
+                
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessage();
+                    }
+                });
+
+                this.messageInput.addEventListener('input', (e) => {
+                    this.sendButton.disabled = e.target.value.trim() === '';
+                });
+
+                // Initialize
+                this.sendButton.disabled = true;
+                this.messageInput.focus();
+            }
+
+            generateMediMitraResponse(message) {
+                const responses = {
+                    'hello': 'Hello! I\'m MediMitra, your AI health assistant. How can I help you with your health concerns today?',
+                    'hi': 'Hi there! I\'m here to help with your health questions. What can I assist you with?',
+                    'headache': 'I understand you\'re experiencing a headache. This could be due to various factors like stress, dehydration, lack of sleep, or eye strain. Here are some general suggestions:\n\n• Stay hydrated by drinking water\n• Rest in a quiet, dark room\n• Apply a cold or warm compress\n• Consider gentle neck stretches\n\nHowever, if headaches are severe, frequent, or accompanied by other symptoms, please consult a healthcare professional for proper diagnosis.',
+                    'fever': 'A fever indicates your body is fighting an infection. Here\'s what you can do:\n\n• Monitor your temperature regularly\n• Stay hydrated with water, clear broths, or electrolyte solutions\n• Get plenty of rest\n• Use light clothing and cool compresses\n\n⚠️ Seek medical attention if:\n• Fever is above 103°F (39.4°C)\n• Persists for more than 3 days\n• Accompanied by severe symptoms\n• You have underlying health conditions',
+                    'appointment': 'I can help you understand when you might need to see a doctor, but I cannot book appointments directly. Here\'s what I recommend:\n\n• Contact your healthcare provider\'s office\n• Use their online booking system if available\n• Call their appointment line\n• For urgent care, visit walk-in clinics\n• For emergencies, go to the ER or call emergency services\n\nWould you like me to help you determine the urgency of your health concern?',
+                    'symptoms': 'I\'d be happy to provide general information about symptoms. Please describe:\n\n• What symptoms are you experiencing?\n• How long have you had them?\n• How severe are they (1-10 scale)?\n• Any triggers or patterns you\'ve noticed?\n\n⚠️ Important: I cannot diagnose medical conditions. Always consult healthcare professionals for accurate diagnosis and treatment.',
+                    'medicine': 'I can provide general information about medications, but please remember:\n\n✅ Always consult your doctor or pharmacist before taking any medication\n✅ Follow prescribed dosages exactly\n✅ Check for drug interactions\n✅ Read all warnings and side effects\n\n❌ Never self-medicate without professional guidance\n❌ Don\'t share prescription medications\n\nWhat specific medication information do you need?',
+                    'emergency': '🚨 MEDICAL EMERGENCY GUIDANCE 🚨\n\nIf this is a medical emergency, please:\n\n📞 Call emergency services immediately:\n• India: 108 or 102\n• US: 911\n• UK: 999\n• Your local emergency number\n\n⚠️ Go to the nearest emergency room for:\n• Chest pain or difficulty breathing\n• Severe bleeding or trauma\n• Loss of consciousness\n• Severe allergic reactions\n• Signs of stroke or heart attack\n\nI cannot provide emergency medical care - please contact professionals immediately!',
+                    'pain': 'Pain can have many causes and varies in severity. General pain management tips:\n\n• Rest the affected area\n• Apply ice for acute injuries (first 24-48 hours)\n• Apply heat for muscle tension\n• Gentle movement and stretching (if appropriate)\n• Over-the-counter pain relievers (as directed)\n\n⚠️ Seek medical attention for:\n• Severe or worsening pain\n• Pain after injury\n• Pain with other concerning symptoms\n• Chronic pain affecting daily life',
+                    'cough': 'Coughs can be caused by various factors:\n\n🔹 Common causes: Cold, flu, allergies, dry air\n🔹 Self-care tips:\n• Stay hydrated\n• Use a humidifier\n• Honey and warm water\n• Avoid irritants (smoke, strong scents)\n\n⚠️ See a doctor if:\n• Cough persists more than 3 weeks\n• Blood in cough\n• High fever\n• Difficulty breathing\n• Chest pain',
+                    'thank': 'You\'re welcome! I\'m here to help with your health concerns. Remember, while I can provide general health information, always consult healthcare professionals for personalized medical advice. Is there anything else I can help you with?',
+                    'bye': 'Take care and stay healthy! Remember to:\n• Follow up with healthcare providers as needed\n• Maintain healthy lifestyle habits\n• Don\'t hesitate to seek medical attention when necessary\n\nI\'m here whenever you need health information. Goodbye! 👋',
+                    'default': 'I\'m here to provide general health information and guidance. Could you please tell me more about your health concern? I can help with:\n\n• General symptoms information\n• When to see a doctor\n• Basic health advice\n• Medication guidance\n• Emergency situations\n\n⚠️ Remember: I cannot replace professional medical advice. Always consult healthcare professionals for diagnosis and treatment.'
+                };
+
+                const lowerMessage = message.toLowerCase();
+                
+                // Check for exact matches first
+                for (const [key, response] of Object.entries(responses)) {
+                    if (key !== 'default' && lowerMessage.includes(key)) {
+                        return response;
+                    }
+                }
+                
+                // Check for common greetings
+                if (lowerMessage.match(/^(hi|hello|hey|good morning|good afternoon|good evening)$/)) {
+                    return responses.hello;
+                }
+                
+                // Check for thanks
+                if (lowerMessage.includes('thank') || lowerMessage.includes('thanks')) {
+                    return responses.thank;
+                }
+                
+                // Check for goodbye
+                if (lowerMessage.includes('bye') || lowerMessage.includes('goodbye') || lowerMessage.includes('see you')) {
+                    return responses.bye;
+                }
+                
+                return responses.default;
+            }
+
+            sendMessage() {
+                const text = this.messageInput.value.trim();
+                if (text) {
+                    // Add user message
+                    this.addMessage({
+                        id: this.messageId++,
+                        text: text,
+                        sender: 'user',
+                        timestamp: new Date().toLocaleTimeString()
+                    });
+
+                    this.messageInput.value = '';
+                    this.sendButton.disabled = true;
+                    this.showTypingIndicator();
+
+                    // Simulate AI processing time
+                    setTimeout(() => {
+                        this.hideTypingIndicator();
+                        const aiResponse = this.generateMediMitraResponse(text);
+                        this.addMessage({
+                            id: this.messageId++,
+                            text: aiResponse,
+                            sender: 'ai',
+                            timestamp: new Date().toLocaleTimeString()
+                        });
+                        this.sendButton.disabled = false;
+                    }, 1500 + Math.random() * 1000); // Random delay between 1.5-2.5 seconds
+                }
+            }
+
+            addMessage(data) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${data.sender}`;
+                
+                messageDiv.innerHTML = `
+                    <div class="message-bubble">
+                        ${data.text.replace(/\n/g, '<br>')}
+                    </div>
+                    <div class="message-info">
+                        ${data.sender === 'ai' ? 'MediMitra' : 'You'} • ${data.timestamp}
+                    </div>
+                `;
+                
+                this.messagesContainer.appendChild(messageDiv);
+                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            }
+
+            showTypingIndicator() {
+                this.typingIndicator.style.display = 'block';
+                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            }
+
+            hideTypingIndicator() {
+                this.typingIndicator.style.display = 'none';
+            }
+        }
+
+        // Quick message function (global scope for onclick)
+        function sendQuickMessage(text) {
+            const messageInput = document.getElementById('messageInput');
+            messageInput.value = text;
+            messageInput.focus();
+            // Trigger the send
+            chat.sendMessage();
+        }
+
+        // Initialize the chat when the page loads
+        let chat;
+        window.addEventListener('DOMContentLoaded', () => {
+            chat = new MediMitraChat();
+            console.log('MediMitra Chat Interface initialized');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI MediMitra - Medical Symptom Scanner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c5aa0 0%, #1e3c72 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .camera-section, .results-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #2c5aa0;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: #f8f9fa;
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-placeholder {
+            text-align: center;
+            color: #666;
+        }
+
+        .camera-placeholder svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        #videoElement {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        #capturedImage {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .file-upload {
+            margin-top: 15px;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload label {
+            display: block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+            border-radius: 25px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .file-upload label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(168, 237, 234, 0.3);
+        }
+
+        .scanning-animation {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2c5aa0;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-container {
+            min-height: 400px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #ff6b6b;
+        }
+
+        .disease-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .confidence {
+            background: #4ecdc4;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .symptoms {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .symptoms h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .symptoms ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .symptoms li {
+            padding: 5px 0;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .symptoms li::before {
+            content: "•";
+            color: #ff6b6b;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .disclaimer {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .disclaimer strong {
+            color: #d63031;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .logo {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🏥 AI MediMitra</div>
+            <div class="tagline">Advanced AI-Powered Medical Symptom Analysis</div>
+        </div>
+
+        <div class="main-content">
+            <div class="camera-section">
+                <h2 class="section-title">📸 Capture Symptoms</h2>
+                
+                <div class="camera-container" id="cameraContainer">
+                    <div class="camera-placeholder" id="placeholder">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12A3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5a3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97c0-.33-.03-.65-.07-.97l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.32-.07.65-.07.97c0 .33.03.65.07.97L2.46 14.4c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.31.61.22l2.49-1c.52.39 1.06.73 1.69.98l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.25 1.17-.59 1.69-.98l2.49 1c.22.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.63Z"/>
+                        </svg>
+                        <p>Click "Start Camera" to capture symptoms</p>
+                    </div>
+                    <video id="videoElement" autoplay playsinline></video>
+                    <img id="capturedImage" alt="Captured symptom">
+                </div>
+
+                <div class="camera-controls">
+                    <button class="btn btn-primary" id="startCameraBtn">Start Camera</button>
+                    <button class="btn btn-secondary" id="captureBtn" style="display:none;">Capture Photo</button>
+                    <button class="btn btn-success" id="analyzeBtn" style="display:none;">Analyze Symptoms</button>
+                </div>
+
+                <div class="file-upload">
+                    <label for="fileUpload">📁 Or Upload Image from Device</label>
+                    <input type="file" id="fileUpload" accept="image/*">
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h2 class="section-title">🔬 Analysis Results</h2>
+                
+                <div class="results-container" id="resultsContainer">
+                    <div style="text-align: center; color: #666; padding: 40px;">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor" style="opacity: 0.3; margin-bottom: 20px;">
+                            <path d="M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.03,7.06L14.09,6L16.23,8.14L15.17,9.2L13.03,7.06M6.77,6L12,11.23L17.23,6L18.31,7.08L12,13.39L5.69,7.08L6.77,6Z"/>
+                        </svg>
+                        <p>Capture or upload an image to begin analysis</p>
+                    </div>
+                </div>
+
+                <div class="scanning-animation" id="scanningAnimation">
+                    <div class="spinner"></div>
+                    <h3>🔬 Analyzing Symptoms...</h3>
+                    <p>Our AI is carefully examining the image for potential medical conditions</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            <strong>⚠️ Medical Disclaimer:</strong> This AI tool is for educational purposes only and should not replace professional medical advice. Always consult with a qualified healthcare provider for proper diagnosis and treatment.
+        </div>
+    </div>
+
+    <script>
+        class MediMitra {
+            constructor() {
+                this.video = document.getElementById('videoElement');
+                this.capturedImage = document.getElementById('capturedImage');
+                this.canvas = document.createElement('canvas');
+                this.stream = null;
+                this.currentImageData = null;
+                
+                this.initializeEventListeners();
+                this.loadMockDatabase();
+            }
+
+            initializeEventListeners() {
+                document.getElementById('startCameraBtn').addEventListener('click', () => this.startCamera());
+                document.getElementById('captureBtn').addEventListener('click', () => this.capturePhoto());
+                document.getElementById('analyzeBtn').addEventListener('click', () => this.analyzeSymptoms());
+                document.getElementById('fileUpload').addEventListener('change', (e) => this.handleFileUpload(e));
+            }
+
+            loadMockDatabase() {
+                this.medicalDatabase = [
+                    {
+                        name: "Dermatitis",
+                        symptoms: ["Redness", "Itching", "Swelling", "Dry patches"],
+                        description: "A common skin condition characterized by inflammation of the skin, often caused by allergic reactions or irritants.",
+                        confidence: 0.85
+                    },
+                    {
+                        name: "Acne Vulgaris",
+                        symptoms: ["Blackheads", "Whiteheads", "Pimples", "Cysts"],
+                        description: "A skin condition that occurs when hair follicles become plugged with oil and dead skin cells.",
+                        confidence: 0.78
+                    },
+                    {
+                        name: "Eczema",
+                        symptoms: ["Dry skin", "Itching", "Red patches", "Scaling"],
+                        description: "A condition that makes skin red and itchy, commonly found in children but can occur at any age.",
+                        confidence: 0.72
+                    },
+                    {
+                        name: "Psoriasis",
+                        symptoms: ["Scaly patches", "Redness", "Dry skin", "Itching"],
+                        description: "An autoimmune condition that causes cells to build up rapidly on the skin surface, forming scales and red patches.",
+                        confidence: 0.68
+                    },
+                    {
+                        name: "Contact Dermatitis",
+                        symptoms: ["Localized redness", "Blisters", "Burning sensation", "Swelling"],
+                        description: "Skin inflammation caused by direct contact with an allergen or irritant substance.",
+                        confidence: 0.75
+                    }
+                ];
+            }
+
+            async startCamera() {
+                try {
+                    this.stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: 'environment' } 
+                    });
+                    this.video.srcObject = this.stream;
+                    this.video.style.display = 'block';
+                    document.getElementById('placeholder').style.display = 'none';
+                    document.getElementById('startCameraBtn').style.display = 'none';
+                    document.getElementById('captureBtn').style.display = 'inline-block';
+                } catch (err) {
+                    console.error('Error accessing camera:', err);
+                    alert('Unable to access camera. Please ensure you have granted camera permissions and try again.');
+                }
+            }
+
+            capturePhoto() {
+                const context = this.canvas.getContext('2d');
+                this.canvas.width = this.video.videoWidth;
+                this.canvas.height = this.video.videoHeight;
+                
+                context.drawImage(this.video, 0, 0);
+                this.currentImageData = this.canvas.toDataURL('image/jpeg');
+                
+                this.capturedImage.src = this.currentImageData;
+                this.capturedImage.style.display = 'block';
+                this.video.style.display = 'none';
+                
+                // Stop camera stream
+                if (this.stream) {
+                    this.stream.getTracks().forEach(track => track.stop());
+                }
+                
+                document.getElementById('captureBtn').style.display = 'none';
+                document.getElementById('analyzeBtn').style.display = 'inline-block';
+            }
+
+            handleFileUpload(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.currentImageData = e.target.result;
+                        this.capturedImage.src = this.currentImageData;
+                        this.capturedImage.style.display = 'block';
+                        document.getElementById('placeholder').style.display = 'none';
+                        this.video.style.display = 'none';
+                        document.getElementById('analyzeBtn').style.display = 'inline-block';
+                        
+                        // Stop camera if running
+                        if (this.stream) {
+                            this.stream.getTracks().forEach(track => track.stop());
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            async analyzeSymptoms() {
+                if (!this.currentImageData) {
+                    alert('Please capture or upload an image first.');
+                    return;
+                }
+
+                // Show loading animation
+                document.getElementById('resultsContainer').style.display = 'none';
+                document.getElementById('scanningAnimation').style.display = 'block';
+
+                // Simulate AI analysis with random results
+                setTimeout(() => {
+                    this.displayResults();
+                }, 3000);
+            }
+
+            displayResults() {
+                // Hide loading animation
+                document.getElementById('scanningAnimation').style.display = 'none';
+                document.getElementById('resultsContainer').style.display = 'block';
+
+                // Simulate AI analysis by randomly selecting and sorting conditions
+                const shuffled = [...this.medicalDatabase].sort(() => 0.5 - Math.random());
+                const numResults = Math.floor(Math.random() * 3) + 2; // 2-4 results
+                const results = shuffled.slice(0, numResults);
+
+                // Add some randomization to confidence scores
+                results.forEach(result => {
+                    result.confidence = Math.max(0.6, Math.min(0.95, result.confidence + (Math.random() - 0.5) * 0.3));
+                });
+
+                // Sort by confidence
+                results.sort((a, b) => b.confidence - a.confidence);
+
+                const resultsContainer = document.getElementById('resultsContainer');
+                resultsContainer.innerHTML = '';
+
+                results.forEach((result, index) => {
+                    const resultCard = document.createElement('div');
+                    resultCard.className = 'result-card';
+                    resultCard.innerHTML = `
+                        <div class="disease-name">${result.name}</div>
+                        <div class="confidence">Confidence: ${(result.confidence * 100).toFixed(1)}%</div>
+                        <div class="description">${result.description}</div>
+                        <div class="symptoms">
+                            <h4>Common Symptoms:</h4>
+                            <ul>
+                                ${result.symptoms.map(symptom => `<li>${symptom}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                    resultsContainer.appendChild(resultCard);
+                });
+
+                // Add recommendation
+                const recommendation = document.createElement('div');
+                recommendation.className = 'result-card';
+                recommendation.style.background = 'linear-gradient(135deg, #a8e6cf 0%, #dcedc8 100%)';
+                recommendation.innerHTML = `
+                    <div class="disease-name">🩺 Recommendation</div>
+                    <div class="description">
+                        Based on the analysis, we recommend consulting with a dermatologist or your primary care physician for proper evaluation and treatment. Early diagnosis and treatment can significantly improve outcomes.
+                    </div>
+                `;
+                resultsContainer.appendChild(recommendation);
+            }
+
+            resetAnalysis() {
+                this.currentImageData = null;
+                document.getElementById('capturedImage').style.display = 'none';
+                document.getElementById('video').style.display = 'none';
+                document.getElementById('placeholder').style.display = 'block';
+                document.getElementById('startCameraBtn').style.display = 'inline-block';
+                document.getElementById('captureBtn').style.display = 'none';
+                document.getElementById('analyzeBtn').style.display = 'none';
+                document.getElementById('scanningAnimation').style.display = 'none';
+                document.getElementById('resultsContainer').innerHTML = `
+                    <div style="text-align: center; color: #666; padding: 40px;">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor" style="opacity: 0.3; margin-bottom: 20px;">
+                            <path d="M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.03,7.06L14.09,6L16.23,8.14L15.17,9.2L13.03,7.06M6.77,6L12,11.23L17.23,6L18.31,7.08L12,13.39L5.69,7.08L6.77,6Z"/>
+                        </svg>
+                        <p>Capture or upload an image to begin analysis</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new MediMitra();
+        });
+    </script>
+</body>
+</html>

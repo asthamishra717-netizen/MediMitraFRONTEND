@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medimitra - Patient Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f8fffe 0%, #f0fdf4 100%);
+            min-height: 100vh;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: #ffffff;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.1);
+            position: relative;
+            aspect-ratio: 9/16;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            padding: 60px 24px 40px;
+            text-align: center;
+            position: relative;
+            border-radius: 0 0 32px 32px;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.15)"/></pattern></defs><rect width="100" height="100" fill="url(%23dots)"/></svg>');
+            border-radius: 0 0 32px 32px;
+        }
+
+        .logo {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+            letter-spacing: -0.5px;
+        }
+
+        .logo::before {
+            content: '⚕️';
+            margin-right: 8px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            font-weight: 400;
+            position: relative;
+            z-index: 2;
+        }
+
+        .language-selector {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 3;
+        }
+
+        .language-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .language-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .profile-section {
+            padding: 32px 24px;
+            position: relative;
+            margin-top: -20px;
+            z-index: 2;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto 16px;
+            border: 4px solid rgba(34, 197, 94, 0.1);
+        }
+
+        .patient-name {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 4px;
+            color: #1f2937;
+        }
+
+        .patient-id {
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            color: #166534;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 0 auto;
+            display: block;
+            text-align: center;
+            width: fit-content;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .info-grid {
+            display: grid;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .info-item {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 16px;
+            border-left: 4px solid #10b981;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .medical-info {
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .medical-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #166534;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .medical-title::before {
+            content: '🏥';
+            margin-right: 8px;
+        }
+
+        .action-buttons {
+            padding: 24px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 16px;
+            border-radius: 16px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 16px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f9fafb;
+            color: #374151;
+            border: 2px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: #f3f4f6;
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+            font-size: 12px;
+            border-top: 1px solid rgba(34, 197, 94, 0.1);
+        }
+
+        /* Language dropdown */
+        .language-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: white;
+            min-width: 120px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            z-index: 1000;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            overflow: hidden;
+            top: 100%;
+            margin-top: 8px;
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            color: #374151;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f0fdf4;
+        }
+
+        .dropdown-item.active {
+            background-color: #dcfce7;
+            color: #166534;
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+                box-shadow: none;
+            }
+        }
+    </style>
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="language-selector">
+                <div class="language-dropdown">
+                    <button class="language-btn" onclick="toggleLanguageDropdown()">
+                        <span id="currentLang">EN</span> ▼
+                    </button>
+                    <div class="dropdown-content" id="languageDropdown">
+                        <div class="dropdown-item active" onclick="changeLanguage('en')">English</div>
+                        <div class="dropdown-item" onclick="changeLanguage('es')">Español</div>
+                        <div class="dropdown-item" onclick="changeLanguage('fr')">Français</div>
+                        <div class="dropdown-item" onclick="changeLanguage('te')">తెలుగు</div>
+                        <div class="dropdown-item" onclick="changeLanguage('ta')">தமிழ்</div>
+                        <div class="dropdown-item" onclick="changeLanguage('kn')">ಕನ್ನಡ</div>
+                        <div class="dropdown-item" onclick="changeLanguage('gu')">ગુજરાતી</div>
+                        <div class="dropdown-item" onclick="changeLanguage('pa')">ਪੰਜਾਬੀ</div>
+                    </div>
+                </div>
+            </div>
+            <div class="logo" data-translate="appName">Medimitra</div>
+            <div class="subtitle" data-translate="tagline">Your Health, Our Priority</div>
+        </div>
+
+        <div class="profile-section">
+            <div class="profile-card">
+                <div class="avatar">DR</div>
+                <div class="patient-name" data-translate="patientName">Dr. Rajesh Kumar</div>
+                <div class="patient-id">ID: MM-2024-001</div>
+                <div class="status-badge" data-translate="activeStatus">Active Patient</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label" data-translate="emailLabel">Email Address</div>
+                    <div class="info-value">rajesh.kumar@email.com</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label" data-translate="phoneLabel">Phone Number</div>
+                    <div class="info-value">+91 98765 43210</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label" data-translate="dobLabel">Date of Birth</div>
+                    <div class="info-value">March 15, 1985</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label" data-translate="bloodGroupLabel">Blood Group</div>
+                    <div class="info-value">O+</div>
+                </div>
+            </div>
+
+            <div class="medical-info">
+                <div class="medical-title" data-translate="medicalInfoTitle">Medical Information</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label" data-translate="lastVisitLabel">Last Visit</div>
+                        <div class="info-value">December 20, 2024</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label" data-translate="doctorLabel">Primary Doctor</div>
+                        <div class="info-value">Dr. Priya Sharma</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="bookAppointment()" data-translate="bookAppointment">
+                Book Appointment
+            </button>
+            <button class="btn btn-secondary" onclick="viewMedicalHistory()" data-translate="viewHistory">
+                View Medical History
+            </button>
+            <button class="btn btn-secondary" onclick="signOut()" data-translate="signOut">
+                Sign Out
+            </button>
+        </div>
+
+        <div class="footer">
+            <div data-translate="footerText">Medimitra Healthcare © 2025</div>
+        </div>
+    </div>
+
+    <script>
+        // Language translations
+        const translations = {
+            en: {
+                appName: "Medimitra",
+                tagline: "Your Health, Our Priority",
+                patientName: "Dr. Rajesh Kumar",
+                activeStatus: "Active Patient",
+                emailLabel: "Email Address",
+                phoneLabel: "Phone Number",
+                dobLabel: "Date of Birth",
+                bloodGroupLabel: "Blood Group",
+                medicalInfoTitle: "Medical Information",
+                lastVisitLabel: "Last Visit",
+                doctorLabel: "Primary Doctor",
+                bookAppointment: "Book Appointment",
+                viewHistory: "View Medical History",
+                signOut: "Sign Out",
+                footerText: "Medimitra Healthcare © 2025"
+            },
+            es: {
+                appName: "Medimitra",
+                tagline: "Su Salud, Nuestra Prioridad",
+                patientName: "Dr. Rajesh Kumar",
+                activeStatus: "Paciente Activo",
+                emailLabel: "Correo Electrónico",
+                phoneLabel: "Número de Teléfono",
+                dobLabel: "Fecha de Nacimiento",
+                bloodGroupLabel: "Grupo Sanguíneo",
+                medicalInfoTitle: "Información Médica",
+                lastVisitLabel: "Última Visita",
+                doctorLabel: "Doctor Primario",
+                bookAppointment: "Reservar Cita",
+                viewHistory: "Ver Historial Médico",
+                signOut: "Cerrar Sesión",
+                footerText: "Medimitra Healthcare © 2025"
+            },
+            fr: {
+                appName: "Medimitra",
+                tagline: "Votre Santé, Notre Priorité",
+                patientName: "Dr. Rajesh Kumar",
+                activeStatus: "Patient Actif",
+                emailLabel: "Adresse E-mail",
+                phoneLabel: "Numéro de Téléphone",
+                dobLabel: "Date de Naissance",
+                bloodGroupLabel: "Groupe Sanguin",
+                medicalInfoTitle: "Informations Médicales",
+                lastVisitLabel: "Dernière Visite",
+                doctorLabel: "Médecin Principal",
+                bookAppointment: "Prendre Rendez-vous",
+                viewHistory: "Voir l'Historique Médical",
+                signOut: "Se Déconnecter",
+                footerText: "Medimitra Healthcare © 2025"
+            },
+            te: {
+                appName: "మెడిమిత్ర",
+                tagline: "మీ ఆరోగ్యం, మా ప్రాధాన్యత",
+                patientName: "డా. రాజేష్ కుమార్",
+                activeStatus: "సక్రియ రోగి",
+                emailLabel: "ఈమెయిల్ చిరునామా",
+                phoneLabel: "ఫోన్ నంబర్",
+                dobLabel: "జనన తేదీ",
+                bloodGroupLabel: "రక్తగ్రూప్",
+                medicalInfoTitle: "వైద్య సమాచారం",
+                lastVisitLabel: "చివరి సందర్శన",
+                doctorLabel: "ప్రాథమిక వైద్యుడు",
+                bookAppointment: "అపాయింట్‌మెంట్ బుక్ చేయండి",
+                viewHistory: "వైద్య చరిత్ర చూడండి",
+                signOut: "సైన్ అవుట్",
+                footerText: "మెడిమిత్ర హెల్త్‌కేర్ © 2025"
+            },
+            ta: {
+                appName: "மெடிமித்ரா",
+                tagline: "உங்கள் ஆரோக்கியம், எங்கள் முன்னுரிமை",
+                patientName: "டாக்டர் ராஜேஷ் குமார்",
+                activeStatus: "செயலில் உள்ள நோயாளர்",
+                emailLabel: "மின்னஞ்சல் முகவரி",
+                phoneLabel: "தொலைபேசி எண்",
+                dobLabel: "பிறந்த தேதி",
+                bloodGroupLabel: "இரத்த வகை",
+                medicalInfoTitle: "மருத்துவ தகவல்",
+                lastVisitLabel: "கடைசி வருகை",
+                doctorLabel: "முதன்மை மருத்துவர்",
+                bookAppointment: "நேரம் நியமிக்க",
+                viewHistory: "மருத்துவ வரலாறு பார்க்க",
+                signOut: "வெளியேறு",
+                footerText: "மெடிமித்ரா ஹெல்த்கேர் © 2025"
+            },
+            kn: {
+                appName: "ಮೆಡಿಮಿತ್ರ",
+                tagline: "ನಿಮ್ಮ ಆರೋಗ್ಯ, ನಮ್ಮ ಆದ್ಯತೆ",
+                patientName: "ಡಾ. ರಾಜೇಶ್ ಕುಮಾರ್",
+                activeStatus: "ಸಕ್ರಿಯ ರೋಗಿ",
+                emailLabel: "ಇಮೇಲ್ ವಿಳಾಸ",
+                phoneLabel: "ದೂರವಾಣಿ ಸಂಖ್ಯೆ",
+                dobLabel: "ಜನ್ಮ ದಿನಾಂಕ",
+                bloodGroupLabel: "ರಕ್ತ ಗುಂಪು",
+                medicalInfoTitle: "ವೈದ್ಯಕೀಯ ಮಾಹಿತಿ",
+                lastVisitLabel: "ಕೊನೆಯ ಭೇಟಿ",
+                doctorLabel: "ಪ್ರಾಥಮಿಕ ವೈದ್ಯರು",
+                bookAppointment: "ಅಪಾಯಿಂಟ್ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ",
+                viewHistory: "ವೈದ್ಯಕೀಯ ಇತಿಹಾಸ ವೀಕ್ಷಿಸಿ",
+                signOut: "ಸೈನ್ ಔಟ್",
+                footerText: "ಮೆಡಿಮಿತ್ರ ಹೆಲ್ತ್‌ಕೇರ್ © 2025"
+            },
+            gu: {
+                appName: "મેડિમિત્ર",
+                tagline: "તમારું આરોગ્ય, અમારી પ્રાથમિકતા",
+                patientName: "ડૉ. રાજેશ કુમાર",
+                activeStatus: "સક્રિય દર્દી",
+                emailLabel: "ઇમેઇલ સરનામું",
+                phoneLabel: "ફોન નંબર",
+                dobLabel: "જન્મ તારીખ",
+                bloodGroupLabel: "લોહીનો જૂથ",
+                medicalInfoTitle: "તબીબી માહિતી",
+                lastVisitLabel: "છેલ્લી મુલાકાત",
+                doctorLabel: "પ્રાથમિક ડૉક્ટર",
+                bookAppointment: "અપોઈન્ટમેન્ટ બુક કરો",
+                viewHistory: "તબીબી ઇતિહાસ જુઓ",
+                signOut: "સાઇન આઉટ",
+                footerText: "મેડિમિત્ર હેલ્થકેર © 2025"
+            },
+            pa: {
+                appName: "ਮੇਡੀਮਿਤਰਾ",
+                tagline: "ਤੁਹਾਡੀ ਸਿਹਤ, ਸਾਡੀ ਪ੍ਰਾਥਮਿਕਤਾ",
+                patientName: "ਡਾ. ਰਾਜੇਸ਼ ਕੁਮਾਰ",
+                activeStatus: "ਸਰਗਰਮ ਮਰੀਜ਼",
+                emailLabel: "ਈਮੇਲ ਪਤਾ",
+                phoneLabel: "ਫ਼ੋਨ ਨੰਬਰ",
+                dobLabel: "ਜਨਮ ਮਿਤੀ",
+                bloodGroupLabel: "ਰਕਤ ਸਮੂਹ",
+                medicalInfoTitle: "ਤਬੀਬੀ ਜਾਣਕਾਰੀ",
+                lastVisitLabel: "ਆਖਰੀ ਮੁਲਾਕਾਤ",
+                doctorLabel: "ਪ੍ਰਾਇਮਰੀ ਡਾਕਟਰ",
+                bookAppointment: "ਮੁਲਾਕਾਤ ਬੁੱਕ ਕਰੋ",
+                viewHistory: "ਤਬੀਬੀ ਇਤਿਹਾਸ ਵੇਖੋ",
+                signOut: "ਸਾਇਨ ਆਉਟ",
+                footerText: "ਮੇਡੀਮਿਤਰਾ ਹੈਲਥਕੇਅਰ © 2025"
+            }
+        };
+
+        // Initialize language from localStorage or default to English
+        let currentLanguage = localStorage.getItem('selectedLanguage') || 'en';
+
+        function toggleLanguageDropdown() {
+            const dropdown = document.getElementById('languageDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('selectedLanguage', lang);
+            
+            // Update current language display
+            const langCodes = { en: 'EN', es: 'ES', fr: 'FR', te: 'TE', ta: 'TA', kn: 'KN', gu: 'GU', pa: 'PA' };
+            document.getElementById('currentLang').textContent = langCodes[lang] || 'EN';
+            
+            // Update active dropdown item
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Apply translations
+            applyTranslations(lang);
+            
+            // Close dropdown
+            document.getElementById('languageDropdown').classList.remove('show');
+        }
+
+        function applyTranslations(lang) {
+            const translation = translations[lang] || translations['en'];
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translation[key]) {
+                    element.textContent = translation[key];
+                }
+            });
+        }
+
+        function bookAppointment() {
+            alert((translations[currentLanguage] || translations['en']).bookAppointment + ' - ' + 'Feature coming soon!');
+        }
+
+        function viewMedicalHistory() {
+            alert((translations[currentLanguage] || translations['en']).viewHistory + ' - ' + 'Feature coming soon!');
+        }
+
+        function signOut() {
+            if (confirm('Are you sure you want to sign out?')) {
+                alert('Signed out successfully!');
+                // In a real app, this would redirect to login page
+            }
+        }
+
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('.language-btn') && !event.target.closest('.language-dropdown')) {
+                const dropdown = document.getElementById('languageDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        }
+
+        // Initialize the page with saved language
+        document.addEventListener('DOMContentLoaded', function() {
+            const availableLangs = ['en','es','fr','te','ta','kn','gu','pa'];
+            if (!availableLangs.includes(currentLanguage)) {
+                currentLanguage = 'en';
+                localStorage.setItem('selectedLanguage', 'en');
+            }
+
+            const langCodes = { en: 'EN', es: 'ES', fr: 'FR', te: 'TE', ta: 'TA', kn: 'KN', gu: 'GU', pa: 'PA' };
+            document.getElementById('currentLang').textContent = langCodes[currentLanguage] || 'EN';
+            applyTranslations(currentLanguage);
+            
+            // Set active dropdown item
+            const dropdownItems = document.querySelectorAll('.dropdown-item');
+            const langIndex = { en: 0, es: 1, fr: 2, te: 3, ta: 4, kn: 5, gu: 6, pa: 7 };
+            const idx = langIndex[currentLanguage] ?? 0;
+            if (dropdownItems[idx]) {
+                dropdownItems[idx].classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
+
